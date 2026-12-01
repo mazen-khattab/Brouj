@@ -31,7 +31,7 @@ public sealed class GetCurrentCustomerQueryHandler : IRequestHandler<GetCurrentC
                 LName = customer.LName,
                 Email = customer.Email,
                 Phone = customer.Phone,
-                IdentityNumber = customer.IdentityNumber
+                IdentityNumber = customer.IdentityNumber ?? string.Empty
             }).SingleAsync(cancellationToken);
 
         return Result<CurrentCustomerDto>.Success(dto);

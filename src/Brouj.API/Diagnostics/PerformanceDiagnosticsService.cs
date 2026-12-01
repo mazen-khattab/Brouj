@@ -90,8 +90,7 @@ public sealed class PerformanceDiagnosticsService(ILogger<PerformanceDiagnostics
         }
     }
 
-    private sealed class DatabaseObserver : IObserver<DiagnosticListener>,
-        IObserver<KeyValuePair<string, object?>>, IDisposable
+    private sealed class DatabaseObserver : IObserver<DiagnosticListener>, IObserver<KeyValuePair<string, object?>>, IDisposable
     {
         private readonly List<IDisposable> _subscriptions = [];
         private readonly long[] _milliseconds = new long[5002];

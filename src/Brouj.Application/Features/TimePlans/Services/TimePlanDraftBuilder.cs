@@ -20,7 +20,7 @@ public sealed class TimePlanDraftBuilder
         _logger = logger;
     }
 
-    public async Task<Result<TimePlanStage>> BuildAsync(Guid timePlanId, StageDraftInput input, int sortOrder, CancellationToken cancellationToken)
+    public async Task<Result<TimePlanStage>> BuildAsync(Guid timePlanId, TemplateStageDraftInput input, int sortOrder, CancellationToken cancellationToken)
     {
         _logger.LogDebug("Building a new time plan stage draft for time plan {TimePlanId} with sort order {SortOrder}.", timePlanId, sortOrder);
 
@@ -85,12 +85,15 @@ public sealed class TimePlanDraftBuilder
         }
 
         // Construct a detached snapshot only after every source and manual date has passed validation.
+        var manualDraft = input.StageTemplateId is null ? input as StageDraftInput : null;
         var stage = new TimePlanStage
         {
             Id = Guid.NewGuid(),
             TimePlanId = timePlanId,
             Name = name,
-            Price = input.Percentage,
+            Status = manualDraft?.Status ?? TimePlanStageStatus.Pending,
+            Price = manualDraft?.Price ?? 0m,
+            PricingDate = manualDraft?.PricingDate ?? default,
             DeliveryDate = input.DeliveryDate.Value,
             SortOrder = sortOrder
         };

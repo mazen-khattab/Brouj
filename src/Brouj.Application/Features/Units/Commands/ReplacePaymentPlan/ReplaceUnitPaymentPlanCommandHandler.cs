@@ -4,6 +4,7 @@ using Brouj.Application.Features.Units.DTOs;
 using Brouj.Application.Features.Units.Errors;
 using Brouj.Domain.Entities;
 using Brouj.Domain.Enums;
+using Brouj.Domain.Extensions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -54,7 +55,7 @@ public sealed class ReplaceUnitPaymentPlanCommandHandler(IApplicationDbContext d
                 db.UnitPaymentInstallments.Add(installment);
             }
 
-            installment.InstallmentName = input.InstallmentName.Trim();
+            installment.InstallmentName = input.InstallmentName.Trim().ToInstallmenType();
             installment.InstallmentPercentage = input.InstallmentPercentage;
             installment.InstallmentPeriodMonths = input.InstallmentPeriodMonths!.Value;
         }

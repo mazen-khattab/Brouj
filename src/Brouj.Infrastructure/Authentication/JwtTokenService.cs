@@ -24,9 +24,7 @@ public sealed class JwtTokenService : IJwtTokenService
     };
 
     /// <summary>Fails closed when a signing secret or the approved token lifetimes are missing.</summary>
-    public JwtTokenService(
-        IOptions<JwtOptions> options,
-        TimeProvider clock)
+    public JwtTokenService(IOptions<JwtOptions> options, TimeProvider clock)
     {
         _options = options.Value;
         _clock = clock;
@@ -40,9 +38,7 @@ public sealed class JwtTokenService : IJwtTokenService
     }
 
     /// <summary>Issues a 15-minute staff JWT with the applicable approved role.</summary>
-    public string GenerateUserAccessToken(
-        Guid userId,
-        UserRole role)
+    public string GenerateUserAccessToken(Guid userId, UserRole role)
     {
         return Generate(userId, "user", TokenClaims.RoleName(role));
     }
@@ -75,9 +71,7 @@ public sealed class JwtTokenService : IJwtTokenService
         }
     }
 
-    internal static void ValidateClaims(
-        ClaimsPrincipal principal,
-        TimeProvider clock)
+    internal static void ValidateClaims(ClaimsPrincipal principal, TimeProvider clock)
     {
         if (!TokenClaims.TryActor(principal, out _, out _, out _) || !TokenClaims.ValidMetadata(principal, clock.GetUtcNow()))
         {
@@ -85,25 +79,23 @@ public sealed class JwtTokenService : IJwtTokenService
         }
     }
 
-    internal static TokenValidationParameters ValidationParameters(
-        JwtOptions options,
-        TimeProvider clock) => new()
+    internal static TokenValidationParameters ValidationParameters(JwtOptions options, TimeProvider clock) => new()
     {
-        ValidateIssuerSigningKey = true, 
-        IssuerSigningKey = SigningKey(options), 
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = SigningKey(options),
         RequireSignedTokens = true,
-        ValidAlgorithms = [SecurityAlgorithms.HmacSha256], 
+        ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
         ValidTypes = ["JWT"],
-        ValidateIssuer = true, 
+        ValidateIssuer = true,
         ValidIssuer = options.Issuer,
-        ValidateAudience = true, 
+        ValidateAudience = true,
         ValidAudience = options.Audience,
         // The configured audience is exact; a trailing slash must not select a different audience.
         IgnoreTrailingSlashWhenValidatingAudience = false,
-        RequireExpirationTime = true, 
-        ValidateLifetime = true, 
+        RequireExpirationTime = true,
+        ValidateLifetime = true,
         ClockSkew = TimeSpan.FromSeconds(30),
-        NameClaimType = "sub", 
+        NameClaimType = "sub",
         RoleClaimType = TokenClaims.Role,
         // Failed validation results must not retain credentials or log their token identifiers.
         IncludeTokenOnFailedValidation = false,
@@ -123,7 +115,7 @@ public sealed class JwtTokenService : IJwtTokenService
         {
             throw new InvalidOperationException("JWT requires issuer, audience, and lifetimes of 15 minutes / 7 days.");
         }
-            
+
         byte[] bytes;
 
         try
@@ -143,10 +135,7 @@ public sealed class JwtTokenService : IJwtTokenService
         return new SymmetricSecurityKey(bytes);
     }
 
-    private string Generate(
-        Guid id,
-        string actorType,
-        string? role)
+    private string Generate(Guid id, string actorType, string? role)
     {
         if (id == Guid.Empty)
         {
@@ -154,6 +143,7 @@ public sealed class JwtTokenService : IJwtTokenService
         }
 
         var now = _clock.GetUtcNow().UtcDateTime;
+
         var claims = new List<Claim>
         {
             new("sub", id.ToString("D")),

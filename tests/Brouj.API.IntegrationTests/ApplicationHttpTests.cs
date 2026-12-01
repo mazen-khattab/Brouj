@@ -15,6 +15,84 @@ namespace Brouj.API.IntegrationTests;
 public sealed class ApplicationHttpTests
 {
     [Theory]
+    [InlineData(ProjectType.Regular, true)]
+    [InlineData(ProjectType.Initiative, true)]
+    [InlineData(ProjectType.Regular, false)]
+    public async Task Registration_without_identity_requires_a_regular_unit_and_can_complete_its_booking(ProjectType projectType, bool includeUnit)
+    {
+        using var factory = new Part8ApiFactory(false);
+        using var client = factory.CreateHttpsClient();
+        var project = new BaseProject { Id = Guid.NewGuid(), ProjectType = projectType };
+        var unit = new BaseUnit { Id = Guid.NewGuid(), ProjectId = project.Id, Project = project };
+        factory.Database.BaseProjects.Add(project);
+        factory.Database.BaseUnits.Add(unit);
+
+        using var register = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/customers/register")
+        {
+            Content = JsonContent.Create(new
+            {
+                fName = "First", lName = "Last", phone = "01012345678", email = "booking@example.test",
+                password = "booking-password", regularReservationUnitId = includeUnit ? unit.Id : (Guid?)null
+            })
+        };
+        await HttpTestRequests.AddProofAsync(client, register, string.Empty);
+        using var registered = await client.SendAsync(register);
+        if (!includeUnit || projectType != ProjectType.Regular)
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, registered.StatusCode);
+            Assert.DoesNotContain(factory.Database.Customers, customer => customer.Email == "booking@example.test");
+            return;
+        }
+
+        Assert.Equal(HttpStatusCode.Created, registered.StatusCode);
+        var customer = Assert.Single(factory.Database.Customers, customer => customer.Email == "booking@example.test");
+        Assert.Null(customer.IdentityNumber);
+        var access = registered.Headers.GetValues("Set-Cookie")
+            .Single(cookie => cookie.StartsWith("__Host-brouj-access=", StringComparison.Ordinal)).Split(';')[0].Split('=', 2)[1];
+        using var profile = new HttpRequestMessage(HttpMethod.Get, "/api/v1/customers/me");
+        profile.Headers.Authorization = new AuthenticationHeaderValue("Bearer", access);
+        using var current = await client.SendAsync(profile);
+        Assert.Equal(HttpStatusCode.OK, current.StatusCode);
+        using var profileJson = JsonDocument.Parse(await current.Content.ReadAsStringAsync());
+        Assert.Equal(string.Empty, profileJson.RootElement.GetProperty("data").GetProperty("identityNumber").GetString());
+
+        using var reserve = new HttpRequestMessage(HttpMethod.Post, "/api/v1/reservations")
+        {
+            Content = JsonContent.Create(new { unitId = unit.Id, fullName = "First Last", phone = "01012345678" })
+        };
+        await HttpTestRequests.AddProofAsync(client, reserve, access);
+        using var reserved = await client.SendAsync(reserve);
+        Assert.Equal(HttpStatusCode.Created, reserved.StatusCode);
+        Assert.Equal(customer.Id, Assert.Single(factory.Database.Reservations).CustomerId);
+        Assert.Empty(factory.Database.InitiativeReservations);
+    }
+
+    [Theory]
+    [InlineData(ProjectType.Initiative, 0)]
+    [InlineData(ProjectType.Regular, null)]
+    public async Task Project_detail_serializes_reservation_counts_by_project_type(ProjectType projectType, int? expected)
+    {
+        using var factory = new Part8ApiFactory(false);
+        using var client = factory.CreateHttpsClient();
+        var project = new BaseProject { Id = Guid.NewGuid(), Name = "Project", ProjectType = projectType };
+        factory.Database.BaseProjects.Add(project);
+
+        using var response = await client.GetAsync($"/api/v1/projects/{project.Id}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var data = json.RootElement.GetProperty("data");
+        foreach (var field in new[] { "reservationsWithoutOrderCount", "reservationsWithPendingOrderCount" })
+        {
+            var count = data.GetProperty(field);
+            if (expected is int value)
+                Assert.Equal(value, count.GetInt32());
+            else
+                Assert.Equal(JsonValueKind.Null, count.ValueKind);
+        }
+    }
+
+    [Theory]
     [InlineData("Anonymous")]
     [InlineData("CustomerOnly")]
     [InlineData("AdminOnly")]

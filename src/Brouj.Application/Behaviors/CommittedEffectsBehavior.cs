@@ -14,20 +14,14 @@ public sealed class CommittedEffectsBehavior<TRequest, TResponse> : IPipelineBeh
     private readonly IPublisher _publisher;
     private readonly ILogger<CommittedEffectsBehavior<TRequest, TResponse>> _logger;
 
-    public CommittedEffectsBehavior(
-        PendingFileCleanup cleanup,
-        IPublisher publisher,
-        ILogger<CommittedEffectsBehavior<TRequest, TResponse>> logger)
+    public CommittedEffectsBehavior(PendingFileCleanup cleanup,IPublisher publisher,ILogger<CommittedEffectsBehavior<TRequest, TResponse>> logger)
     {
         _cleanup = cleanup;
         _publisher = publisher;
         _logger = logger;
     }
 
-    public async Task<TResponse> Handle(
-        TRequest request,
-        RequestHandlerDelegate<TResponse> next,
-        CancellationToken cancellationToken)
+    public async Task<TResponse> Handle(TRequest request,RequestHandlerDelegate<TResponse> next,CancellationToken cancellationToken)
     {
         TResponse response;
 

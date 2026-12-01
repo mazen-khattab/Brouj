@@ -10,7 +10,7 @@ public sealed class LoginInputValidator : AbstractValidator<LoginInput>
         RuleLevelCascadeMode = CascadeMode.Stop;
         ClassLevelCascadeMode = CascadeMode.Stop;
 
-        RuleFor(input => input.Email).Email();
+        RuleFor(input => input.Phone).EgyptianPhone();
         RuleFor(input => input.Password).NotNull().MinimumLength(1);
     }
 }

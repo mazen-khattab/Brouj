@@ -30,8 +30,10 @@ public sealed class GetProjectTimePlanQueryHandler : IRequestHandler<GetProjectT
                     Id = stage.Id,
                     Name = stage.Name,
                     SortOrder = stage.SortOrder,
+                    Status = stage.Status,
                     DeliveryDate = stage.DeliveryDate,
-                    Percentage = stage.Price,
+                    Price = stage.Price,
+                    PricingDate = stage.PricingDate == default ? null : stage.PricingDate,
                     Items = stage.PlanStageItems.OrderBy(item => item.SortOrder).Select(item => new PlanStageItemDto
                     {
                         Id = item.Id,

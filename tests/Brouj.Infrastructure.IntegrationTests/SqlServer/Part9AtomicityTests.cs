@@ -149,7 +149,11 @@ public sealed class Part9AtomicityTests(SqlServerFixture fixture)
             "InitiativeUnit" => new CreateUnitCommand
             {
                 ProjectId = graph.Project.Id,
-                Input = new CreateUnitInput { Number = "Atomic unit", Size = 1, MeterPrice = 10, NeighborMeterPrice = 20 }
+                Input = new CreateUnitInput
+                {
+                    Number = "Atomic unit", Size = 1, MeterPrice = 10, NeighborMeterPrice = 20,
+                    PricingDate = DateTimeOffset.UtcNow
+                }
             },
             "RegularUnit" => new CreateUnitCommand
             {
@@ -161,7 +165,7 @@ public sealed class Part9AtomicityTests(SqlServerFixture fixture)
                     MeterPrice = 10,
                     PaymentPlan =
                     [
-                        new() { InstallmentName = "Down payment", InstallmentNumber = 1, InstallmentPercentage = 100,
+                        new() { InstallmentName = "Downpayment", InstallmentNumber = 1, InstallmentPercentage = 100,
                             InstallmentPeriodMonths = 0 }
                     ]
                 }

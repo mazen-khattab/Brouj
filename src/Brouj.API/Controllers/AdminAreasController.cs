@@ -48,10 +48,7 @@ public sealed class AdminAreasController : ApiControllerBase
     [EndpointContract(typeof(UpdateAreaCommand))]
     [ProducesResponseType(typeof(ApiResponse<Guid>), 200)]
     [Consumes("application/json")]
-    public async Task<IActionResult> UpdateArea(
-        [FromRoute] Guid id,
-        [FromBody] AreaInput body,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateArea([FromRoute] Guid id, [FromBody] AreaInput body, CancellationToken cancellationToken)
     {
         var request = new UpdateAreaCommand
         {
@@ -85,10 +82,7 @@ public sealed class AdminAreasController : ApiControllerBase
     [EndpointContract(typeof(ReplaceAreaAmenitiesCommand))]
     [ProducesResponseType(typeof(ApiResponse<Guid>), 200)]
     [Consumes("application/json")]
-    public async Task<IActionResult> ReplaceAreaAmenities(
-        [FromRoute] Guid id,
-        [FromBody] ReplaceAreaAmenitiesRequest body,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> ReplaceAreaAmenities([FromRoute] Guid id, [FromBody] ReplaceAreaAmenitiesRequest body, CancellationToken cancellationToken)
     {
         var request = new ReplaceAreaAmenitiesCommand
         {

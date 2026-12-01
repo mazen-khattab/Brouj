@@ -6,7 +6,7 @@ public sealed class Customer
     public string FName { get; set; } = string.Empty;
     public string LName { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
-    public string IdentityNumber { get; set; } = string.Empty;
+    public string? IdentityNumber { get; set; }
     public string Email { get; set; } = string.Empty;
     public string HashPassword { get; set; } = string.Empty;
     public DateTimeOffset? DeletedAt { get; set; }

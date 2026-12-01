@@ -1,6 +1,7 @@
 using Brouj.Domain.Entities;
 using Brouj.Infrastructure.IntegrationTests.Fixtures;
 using Brouj.Infrastructure.Persistence;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -25,7 +26,8 @@ public sealed class Part12MigrationTests(SqlServerFixture fixture)
         Assert.Collection(migrations,
             migration => Assert.Equal(Baseline, migration),
             migration => Assert.EndsWith("_AddContactSubmissions", migration, StringComparison.Ordinal),
-            migration => Assert.EndsWith("_AddUnitPaymentInstallments", migration, StringComparison.Ordinal));
+            migration => Assert.EndsWith("_AddUnitPaymentInstallments", migration, StringComparison.Ordinal),
+            migration => Assert.EndsWith("_AllowIdFreeRegularBookingSignup", migration, StringComparison.Ordinal));
         Assert.False(context.Database.HasPendingModelChanges());
 
         var sql = migrator.GenerateScript();
@@ -48,6 +50,9 @@ public sealed class Part12MigrationTests(SqlServerFixture fixture)
         Assert.Contains("CREATE TABLE [UnitPaymentInstallments]", paymentSql);
         Assert.Contains("CREATE UNIQUE INDEX [UQ_UnitPaymentInstallments_UnitId_InstallmentNumber]", paymentSql);
         Assert.DoesNotContain("ALTER TABLE", paymentSql, StringComparison.OrdinalIgnoreCase);
+        var signupSql = migrator.GenerateScript(migrations[2], migrations[3]);
+        Assert.Contains("ALTER COLUMN [IdentityNumber] varchar(64) NULL", signupSql);
+        Assert.Contains("[DeletedAt] IS NULL AND [IdentityNumber] IS NOT NULL", signupSql);
 
         // Generate review artifacts without starting the API or reading its developer secret configuration.
         var directory = Path.Combine(AppContext.BaseDirectory, "TestResults", "Part12");
@@ -55,6 +60,43 @@ public sealed class Part12MigrationTests(SqlServerFixture fixture)
         await File.WriteAllTextAsync(Path.Combine(directory, "initialMigration.sql"), sql);
         await File.WriteAllTextAsync(Path.Combine(directory, "initialMigration.idempotent.sql"), idempotentSql);
     }
+
+    [SqlServerFact]
+    public async Task Signup_migration_preserves_existing_ids_and_allows_multiple_customers_without_one()
+    {
+        await using var database = await fixture.CreateDatabaseAsync(applyMigrations: true);
+        await using var context = database.CreateContext();
+        var previous = context.Database.GetMigrations().Single(name => name.EndsWith("_AddUnitPaymentInstallments", StringComparison.Ordinal));
+        var migrator = context.GetService<IMigrator>();
+        await migrator.MigrateAsync(previous);
+        const string existingIdentity = "12345678901234";
+        context.Customers.Add(Customer("01010000001", existingIdentity));
+        await context.SaveChangesAsync();
+
+        await context.Database.MigrateAsync();
+        context.Customers.AddRange(Customer("01010000002", null), Customer("01010000003", null));
+        await context.SaveChangesAsync();
+        Assert.Equal(2, await context.Customers.CountAsync(customer => customer.IdentityNumber == null));
+        Assert.True(await context.Customers.AnyAsync(customer => customer.IdentityNumber == existingIdentity));
+
+        var rollback = await Assert.ThrowsAsync<SqlException>(() => migrator.MigrateAsync(previous));
+        Assert.Equal(50001, rollback.Number);
+        Assert.Equal(2, await context.Customers.CountAsync(customer => customer.IdentityNumber == null));
+
+        context.Customers.Add(Customer("01010000004", existingIdentity));
+        await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
+    }
+
+    private static Customer Customer(string phone, string? identity) => new()
+    {
+        Id = Guid.NewGuid(),
+        FName = "Test",
+        LName = "Customer",
+        Email = phone + "@example.test",
+        Phone = phone,
+        IdentityNumber = identity,
+        HashPassword = "synthetic-hash"
+    };
 
     [SqlServerFact]
     public async Task Contact_migration_upgrades_the_baseline_without_losing_existing_data()

@@ -12,6 +12,6 @@ public sealed class UpdateTimePlanStageCommandValidator : AbstractValidator<Upda
 
         RuleFor(request => request.TimePlanId).NotEmpty();
         RuleFor(request => request.Id).NotEmpty();
-        RuleFor(request => request.Input).NotNull().SetValidator(new TimePlanInputValidator());
+        RuleFor(request => request.Input).NotNull().SetValidator(new StageUpdateInputValidator());
     }
 }

@@ -89,12 +89,18 @@ public sealed class CatalogueFeatureTests
         var valid = await fixture.SendAsync(new CreateUnitCommand
         {
             ProjectId = seed.ProjectId,
-            Input = new CreateUnitInput { Number = "U2", Size = 10, MeterPrice = 10, NeighborMeterPrice = 50 }
+            Input = new CreateUnitInput
+            {
+                Number = "U2", Size = 10, MeterPrice = 10, NeighborMeterPrice = 50, PricingDate = fixture.Clock.GetUtcNow()
+            }
         }, CancellationToken.None);
         var invalid = await fixture.SendAsync(new CreateUnitCommand
         {
             ProjectId = seed.ProjectId,
-            Input = new CreateUnitInput { Number = "U3", Size = 100, MeterPrice = 100, NeighborMeterPrice = 50 }
+            Input = new CreateUnitInput
+            {
+                Number = "U3", Size = 100, MeterPrice = 100, NeighborMeterPrice = 50, PricingDate = fixture.Clock.GetUtcNow()
+            }
         }, CancellationToken.None);
 
         Assert.True(valid.IsSuccess);

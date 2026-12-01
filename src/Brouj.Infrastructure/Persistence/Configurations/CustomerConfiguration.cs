@@ -15,7 +15,7 @@ public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.Property(entity => entity.FName).HasColumnType("nvarchar(100)").HasMaxLength(100).IsUnicode(true).IsRequired(true);
         builder.Property(entity => entity.LName).HasColumnType("nvarchar(100)").HasMaxLength(100).IsUnicode(true).IsRequired(true);
         builder.Property(entity => entity.Phone).HasColumnType("varchar(32)").HasMaxLength(32).IsUnicode(false).IsRequired(true);
-        builder.Property(entity => entity.IdentityNumber).HasColumnType("varchar(64)").HasMaxLength(64).IsUnicode(false).IsRequired(true);
+        builder.Property(entity => entity.IdentityNumber).HasColumnType("varchar(64)").HasMaxLength(64).IsUnicode(false);
         builder.Property(entity => entity.Email).HasColumnType("varchar(254)").HasMaxLength(254).IsUnicode(false).IsRequired(true);
         builder.Property(entity => entity.HashPassword).HasColumnType("varchar(256)").HasMaxLength(256).IsUnicode(false).IsRequired(true);
         builder.Property(entity => entity.DeletedAt).HasColumnType("datetimeoffset(3)").HasPrecision(3).IsRequired(false);
@@ -38,6 +38,6 @@ public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.HasIndex(entity => entity.IdentityNumber)
             .IsUnique()
             .HasDatabaseName("UQ_Customers_IdentityNumber")
-            .HasFilter("[DeletedAt] IS NULL");
+            .HasFilter("[DeletedAt] IS NULL AND [IdentityNumber] IS NOT NULL");
     }
 }

@@ -18,4 +18,5 @@ public sealed class BaseUnit
     public ICollection<UnitAmenity> UnitAmenities { get; set; } = [];
     public ICollection<UnitImage> UnitImages { get; set; } = [];
     public ICollection<Reservation> Reservations { get; set; } = [];
+    public ICollection<UnitPaymentInstallment> Installments { get; set; } = [];
 }

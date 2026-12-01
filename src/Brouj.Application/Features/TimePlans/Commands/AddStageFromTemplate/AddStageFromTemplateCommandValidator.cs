@@ -11,7 +11,7 @@ public sealed class AddStageFromTemplateCommandValidator : AbstractValidator<Add
         ClassLevelCascadeMode = CascadeMode.Stop;
 
         RuleFor(request => request.TimePlanId).NotEmpty();
-        RuleFor(request => request.Input).NotNull().SetValidator(new StageDraftInputValidator());
+        RuleFor(request => request.Input).NotNull().SetValidator(new TemplateStageDraftInputValidator());
         RuleFor(request => request.Input.StageTemplateId).NotNull().NotEmpty();
     }
 }

@@ -22,6 +22,22 @@ public sealed class UnitListDto
 
     public decimal? Percentage { get; init; }
 
+    public DateTimeOffset? PricingDate { get; init; }
+
+    public string Trend { get; init; } = string.Empty;
+
+    public double ExcellencePercentage { get; init; }
+
+    public decimal? UnitSavingPercentage { get; init; }
+
+    public int? ReservationsWithoutOrderCount { get; init; }
+
+    public int? ReservationsWithPendingOrderCount { get; init; }
+
+    public DateTimeOffset? FinishingDate { get; set; }
+
+    public IReadOnlyList<UnitStageDto> Stages { get; set; } = [];
+
     public bool IsAvailable { get; init; }
 
     public bool IsGarage { get; init; } = true;

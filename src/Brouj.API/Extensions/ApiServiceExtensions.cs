@@ -4,6 +4,7 @@ using System.Threading.RateLimiting;
 using Brouj.API.Authorization;
 using Brouj.API.Configuration;
 using Brouj.API.Filters;
+using Brouj.API.Serialization;
 using Brouj.Application.Common.Settings;
 using MediatR;
 using Microsoft.AspNetCore.Http.Features;
@@ -31,21 +32,28 @@ public static class ApiServiceExtensions
         // Freeze the validated snapshot so a configuration reload cannot bypass startup validation.
         services.AddSingleton(Options.Create(api));
         services.AddSingleton(Options.Create(rates));
+
         services.AddApiAuthorization();
+
         // Registered after Application behaviors so concurrency is sanitized before its provider-error catch.
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ConcurrencyExceptionBehavior<,>));
+
         services.AddControllers(options => options.Filters.Add<UploadValidationFilter>())
             .AddJsonOptions(options =>
             {
                 options.JsonSerializerOptions.MaxDepth = api.MaximumJsonDepth;
                 options.JsonSerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+                options.JsonSerializerOptions.Converters.Add(new EgyptDateTimeOffsetJsonConverter());
             });
+
         services.Configure<ApiBehaviorOptions>(options =>
         {
             options.InvalidModelStateResponseFactory = context =>
             {
-                var oversized = context.ModelState.Values.SelectMany(value => value.Errors)
+                var oversized = context.ModelState.Values
+                    .SelectMany(value => value.Errors)
                     .Any(error => error.Exception is BadHttpRequestException { StatusCode: 413 });
+
                 var status = oversized ? 413 : 400;
                 var result = new ObjectResult(SafeProblems.Create(context.HttpContext, status)) { StatusCode = status };
                 result.ContentTypes.Add("application/problem+json");
@@ -53,13 +61,17 @@ public static class ApiServiceExtensions
                 return result;
             };
         });
+
         services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = api.MultipartBodyLimitBytes);
+
         services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
         {
             options.AddServerHeader = false;
             options.Limits.MaxRequestBodySize = Math.Max(api.JsonBodyLimitBytes, api.MultipartBodyLimitBytes);
         });
+
         services.AddHttpsRedirection(options => options.HttpsPort = new Uri(api.BaseUrl).Port);
+
         services.Configure<ForwardedHeadersOptions>(options =>
         {
             // Empty trust lists plus enabled forwarding mean trust-all in ASP.NET Core. Disable instead.
@@ -74,11 +86,13 @@ public static class ApiServiceExtensions
                 options.KnownProxies.Add(IPAddress.Parse(address));
             }
         });
+
         services.AddCors(options => options.AddDefaultPolicy(policy => policy
             .WithOrigins(api.AllowedOrigins).AllowCredentials()
             .WithMethods("GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS")
             .WithHeaders("Content-Type", "X-CSRF-TOKEN", "Authorization")
             .WithExposedHeaders("Retry-After")));
+
         services.AddRateLimiter(options =>
         {
             AddRatePolicy(options, RateLimitCategories.PublicReads, rates.PublicReads);

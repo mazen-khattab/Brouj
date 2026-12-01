@@ -89,7 +89,7 @@ public sealed class AdminTimePlansController : ApiControllerBase
     [EndpointContract(typeof(AddStageFromTemplateCommand))]
     [ProducesResponseType(typeof(ApiResponse<Guid>), 201)]
     [Consumes("application/json")]
-    public async Task<IActionResult> AddStageFromTemplate([FromRoute] Guid timePlanId, [FromBody] StageDraftInput body, CancellationToken cancellationToken)
+    public async Task<IActionResult> AddStageFromTemplate([FromRoute] Guid timePlanId, [FromBody] TemplateStageDraftInput body, CancellationToken cancellationToken)
     {
         var request = new AddStageFromTemplateCommand
         {
@@ -108,7 +108,7 @@ public sealed class AdminTimePlansController : ApiControllerBase
     [EndpointContract(typeof(UpdateTimePlanStageCommand))]
     [ProducesResponseType(typeof(ApiResponse<Guid>), 200)]
     [Consumes("application/json")]
-    public async Task<IActionResult> UpdateTimePlanStage([FromRoute] Guid timePlanId, [FromRoute] Guid id, [FromBody] TimePlanInput body, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateTimePlanStage([FromRoute] Guid timePlanId, [FromRoute] Guid id, [FromBody] StageUpdateInput body, CancellationToken cancellationToken)
     {
         var request = new UpdateTimePlanStageCommand
         {

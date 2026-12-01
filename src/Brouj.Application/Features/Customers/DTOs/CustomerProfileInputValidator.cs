@@ -13,7 +13,8 @@ public sealed class CustomerProfileInputValidator : AbstractValidator<CustomerPr
         RuleFor(input => input.FName).NotEmpty().MaximumLength(100);
         RuleFor(input => input.LName).NotEmpty().MaximumLength(100);
         RuleFor(input => input.Phone).EgyptianPhone();
-        RuleFor(input => input.IdentityNumber).NationalId();
+        RuleFor(input => input.IdentityNumber).NationalId()
+            .When(input => !string.IsNullOrWhiteSpace(input.IdentityNumber));
         RuleFor(input => input.Email).Email();
     }
 }
