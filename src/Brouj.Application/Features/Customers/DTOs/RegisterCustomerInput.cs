@@ -1,5 +1,4 @@
-using Brouj.Application.Common.Utils;
-using Brouj.Domain.Entities;
+using System.Text.Json.Serialization;
 
 namespace Brouj.Application.Features.Customers.DTOs;
 
@@ -12,7 +11,11 @@ public sealed class RegisterCustomerInput
 
     public string Phone { get; init; } = string.Empty;
 
-    public string IdentityNumber { get; init; } = string.Empty;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? IdentityNumber { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? RegularReservationUnitId { get; init; }
 
     public string Email { get; init; } = string.Empty;
 

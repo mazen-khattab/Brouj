@@ -18,5 +18,7 @@ public sealed class UnitInputValidator : AbstractValidator<UnitInput>
         RuleFor(input => input.Size).GreaterThan(0).PrecisionScale(18, 4, false);
         RuleFor(input => input.FloorNumber).GreaterThanOrEqualTo(0);
         RuleFor(input => input.NeighborMeterPrice).GreaterThanOrEqualTo(0).PrecisionScale(19, 4, false);
+        RuleFor(input => input.ExcellencePercentage).InclusiveBetween(0m, 100m).PrecisionScale(5, 2, true);
+        RuleFor(input => input.Trend).MaximumLength(64);
     }
 }

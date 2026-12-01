@@ -98,7 +98,7 @@ public sealed class AccountFeatureTests
         customer.DeletedAt = deleted ? fixture.Clock.GetUtcNow() : null;
         var command = new LoginCustomerCommand
         {
-            Input = new LoginInput { Email = missing ? "missing@example.test" : customer.Email, Password = "wrong" }
+            Input = new LoginInput { Phone = missing ? "missing@example.test" : customer.Phone, Password = "wrong" }
         };
 
         var result = await fixture.SendAsync(command, CancellationToken.None);
@@ -114,7 +114,7 @@ public sealed class AccountFeatureTests
         var customer = fixture.Customer();
         var result = await fixture.SendAsync(new LoginCustomerCommand
         {
-            Input = new LoginInput { Email = " CUSTOMER@EXAMPLE.TEST ", Password = "password" }
+            Input = new LoginInput { Phone = "01112345678", Password = "password" }
         }, CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -168,7 +168,7 @@ public sealed class AccountFeatureTests
                     FName = "New",
                     LName = "Name",
                     Phone = customer.Phone,
-                    IdentityNumber = customer.IdentityNumber,
+                    IdentityNumber = customer.IdentityNumber!,
                     Email = " NEW@EXAMPLE.TEST "
                 }
             }, CancellationToken.None);
@@ -205,7 +205,7 @@ public sealed class AccountFeatureTests
 
         var login = await fixture.SendAsync(new LoginUserCommand
         {
-            Input = new LoginInput { Email = user.Email, Password = "password" }
+            Input = new LoginInput { Phone = user.Phone, Password = "password" }
         }, CancellationToken.None);
         var refresh = await fixture.SendAsync(new RefreshUserSessionCommand(), CancellationToken.None);
         var password = await fixture.SendAsync(new ChangeUserPasswordCommand

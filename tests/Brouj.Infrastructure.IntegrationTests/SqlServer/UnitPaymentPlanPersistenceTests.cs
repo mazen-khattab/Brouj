@@ -8,6 +8,7 @@ using Brouj.Domain.Entities;
 using Brouj.Domain.Enums;
 using Brouj.Infrastructure.IntegrationTests.Fixtures;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Brouj.Infrastructure.IntegrationTests.SqlServer;
 
@@ -34,9 +35,9 @@ public sealed class UnitPaymentPlanPersistenceTests(SqlServerFixture fixture)
 
         await using var reader = database.CreateContext();
         var query = new GetUnitByIdQuery { Id = graph.Unit.Id, ProjectId = graph.Project.Id };
-        var handler = new GetUnitByIdQueryHandler(reader);
+        var handler = new GetUnitByIdQueryHandler(reader, NullLogger<GetUnitByIdQueryHandler>.Instance);
         var detail = await handler.Handle(query, CancellationToken.None);
-        var saved = detail.Value.PaymentPlan.ToArray();
+        var saved = detail.Value.PaymentPlan.Cast<UnitPaymentInstallmentDto>().ToArray();
         Assert.Equal(2, saved.Length);
         Assert.Equal(1, saved[0].InstallmentNumber);
         Assert.Contains(saved[1].InstallmentNumber, new[] { 2, 3 });
@@ -49,9 +50,9 @@ public sealed class UnitPaymentPlanPersistenceTests(SqlServerFixture fixture)
         Assert.True(fault.WrittenInsideTransaction);
 
         var afterFailure = await handler.Handle(query, CancellationToken.None);
-        Assert.Equal(saved.Select(row => row.InstallmentNumber), afterFailure.Value.PaymentPlan.Select(row => row.InstallmentNumber));
-        Assert.Equal(saved.Select(row => row.InstallmentPercentage),
-            afterFailure.Value.PaymentPlan.Select(row => row.InstallmentPercentage));
+        var retained = afterFailure.Value.PaymentPlan.Cast<UnitPaymentInstallmentDto>().ToArray();
+        Assert.Equal(saved.Select(row => row.InstallmentNumber), retained.Select(row => row.InstallmentNumber));
+        Assert.Equal(saved.Select(row => row.InstallmentPercentage), retained.Select(row => row.InstallmentPercentage));
     }
 
     [SqlServerFact]
@@ -134,7 +135,7 @@ public sealed class UnitPaymentPlanPersistenceTests(SqlServerFixture fixture)
     [
         new() { InstallmentName = "Deposit", InstallmentNumber = first, InstallmentPercentage = 45.25m,
             InstallmentPeriodMonths = 0 },
-        new() { InstallmentName = "Balance", InstallmentNumber = second, InstallmentPercentage = 54.75m,
+        new() { InstallmentName = "Installment", InstallmentNumber = second, InstallmentPercentage = 54.75m,
             InstallmentPeriodMonths = 3 }
     ];
 
@@ -142,7 +143,7 @@ public sealed class UnitPaymentPlanPersistenceTests(SqlServerFixture fixture)
     {
         Id = Guid.NewGuid(),
         UnitId = unitId,
-        InstallmentName = "Deposit",
+        InstallmentName = InstallmentType.Deposit,
         InstallmentNumber = 1,
         InstallmentPercentage = 100,
         InstallmentPeriodMonths = 0

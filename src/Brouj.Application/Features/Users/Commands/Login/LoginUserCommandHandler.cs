@@ -38,12 +38,12 @@ public sealed class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, 
 
     public async Task<Result<AuthSessionDto>> Handle(LoginUserCommand request, CancellationToken cancellationToken)
     {
-        var email = InputRules.NormalizeEmail(request.Input.Email);
+        var phone = request.Input.Phone;
 
         // A login field is untrusted and can contain private or log-forging content.
         _logger.LogInformation("Processing staff login attempt.");
 
-        var entity = await _db.Users.SingleOrDefaultAsync(account => account.Email == email, cancellationToken);
+        var entity = await _db.Users.SingleOrDefaultAsync(account => account.Phone == phone, cancellationToken);
         var activeHash = entity?.DeletedAt is null ? entity?.HashPassword : null;
         var verified = _passwords.Verify(request.Input.Password, activeHash);
 

@@ -56,7 +56,7 @@ Customer	Id	Guid	uniqueidentifier	false
 Customer	FName	string	nvarchar(100)	false
 Customer	LName	string	nvarchar(100)	false
 Customer	Phone	string	varchar(32)	false
-Customer	IdentityNumber	string	varchar(64)	false
+Customer	IdentityNumber	string	varchar(64)	true
 Customer	Email	string	varchar(254)	false
 Customer	HashPassword	string	varchar(256)	false
 Customer	DeletedAt	DateTimeOffset?	datetimeoffset(3)	true
@@ -188,7 +188,7 @@ UnitImage	CreatedAt	DateTimeOffset	datetimeoffset(3)	false
 UnitImage	UpdatedAt	DateTimeOffset?	datetimeoffset(3)	true
 UnitPaymentInstallment	Id	Guid	uniqueidentifier	false
 UnitPaymentInstallment	UnitId	Guid	uniqueidentifier	false
-UnitPaymentInstallment	InstallmentName	string	nvarchar(100)	false
+UnitPaymentInstallment	InstallmentName	InstallmentType	nvarchar(100)	false
 UnitPaymentInstallment	InstallmentNumber	int	int	false
 UnitPaymentInstallment	InstallmentPercentage	decimal	decimal(7,4)	false
 UnitPaymentInstallment	InstallmentPeriodMonths	int	int	false

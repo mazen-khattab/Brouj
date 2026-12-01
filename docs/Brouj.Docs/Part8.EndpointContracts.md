@@ -96,8 +96,8 @@ Regular unit creation requires a nonempty `paymentPlan` array. The payment-plan 
 | PATCH `/api/v1/admin/time-plans/{id}` | `UpdateTimePlanCommand` | `TimePlanInput`; — | `Guid` | AdminOnly | 200 | AdminWrites |
 | DELETE `/api/v1/admin/time-plans/{id}` | `DeleteTimePlanCommand` | —; — | `Guid` | AdminOnly | 200 | AdminWrites |
 | POST `/api/v1/admin/time-plans/{timePlanId}/stages` | `AddTimePlanStageCommand` | `StageDraftInput`; — | `Guid` | AdminOnly | 201 | AdminWrites |
-| POST `/api/v1/admin/time-plans/{timePlanId}/stages/from-template` | `AddStageFromTemplateCommand` | `StageDraftInput`; — | `Guid` | AdminOnly | 201 | AdminWrites |
-| PATCH `/api/v1/admin/time-plans/{timePlanId}/stages/{id}` | `UpdateTimePlanStageCommand` | `TimePlanInput`; — | `Guid` | AdminOnly | 200 | AdminWrites |
+| POST `/api/v1/admin/time-plans/{timePlanId}/stages/from-template` | `AddStageFromTemplateCommand` | `TemplateStageDraftInput`; — | `Guid` | AdminOnly | 201 | AdminWrites |
+| PATCH `/api/v1/admin/time-plans/{timePlanId}/stages/{id}` | `UpdateTimePlanStageCommand` | `StageUpdateInput`; — | `Guid` | AdminOnly | 200 | AdminWrites |
 | DELETE `/api/v1/admin/time-plans/{timePlanId}/stages/{id}` | `DeleteTimePlanStageCommand` | —; — | `Guid` | AdminOnly | 200 | AdminWrites |
 | PUT `/api/v1/admin/time-plans/{timePlanId}/stages/order` | `ReorderTimePlanStagesCommand` | `ReorderTimePlanStagesRequest`; — | `Guid` | AdminOnly | 200 | AdminWrites |
 | POST `/api/v1/admin/time-plan-stages/{stageId}/items` | `AddPlanStageItemCommand` | `PlanStageItemInput`; — | `Guid` | AdminOnly | 201 | AdminWrites |
@@ -129,6 +129,32 @@ Regular unit creation requires a nonempty `paymentPlan` array. The payment-plan 
 | POST `/api/v1/admin/terms-and-conditions/{id}/activate` | `ActivateTermsAndConditionsCommand` | —; — | `Guid` | AdminOnly | 200 | AdminWrites |
 | GET `/api/v1/admin/activity-logs` | `GetActivityLogsQuery` | —; `GetActivityLogsParameters` | `PaginationResult<ActivityLogDto>` | AdminOnly | 200 | PublicReads |
 | GET `/api/v1/admin/activity-logs/{id}` | `GetActivityLogByIdQuery` | —; — | `ActivityLogDto` | AdminOnly | 200 | PublicReads |
+
+## Unit pricing fields
+
+The admin unit create and update bodies accept these fields at the top level. Unit detail and project unit lists return the saved values.
+
+| JSON field | Create | Update |
+|---|---|---|
+| `excellencePercentage` | Optional number from 0 through 100 with up to two decimal places. Defaults to 0. | Omission or null preserves the saved value. |
+| `trend` | Optional string of up to 64 characters. The API trims it and defaults to an empty string. | Omission or null preserves the saved value. An empty string clears it. |
+| `pricingDate` | Required for initiative units. Use an ISO 8601 timestamp such as `2026-11-25T14:30:00+02:00`. | Required when the initiative unit's meter price changes. The admin can also correct the date independently. Omission or null otherwise preserves the saved date. |
+
+Regular unit requests must omit `pricingDate` or send null. Regular unit responses return null for the date.
+
+## Project payment plan summary
+
+Project detail returns `paymentPlanDto` for a regular project once it has both downpayment and installment rows. The summary provides `downpaymentStartFrom` and `installmentStartFrom` as the lowest amounts of their respective types across the project. Each amount is the corresponding unit total multiplied by the payment percentage. `repaymentPeriod` is the largest stored period in months across all project payment rows. Initiative projects and regular projects missing either required row type return null.
+
+Regular unit create and payment plan replacement accept `Downpayment`, `Installment`, and `Deposit` as string values for `installmentName`. Unit detail returns the same names.
+
+## Initiative project reservation counts
+
+Project detail includes `reservationsWithoutOrderCount` and `reservationsWithPendingOrderCount` for initiative projects. Both count non-cancelled reservations across every unit in the project. The first counts reservations with no order. The second counts reservations whose order status is pending. An initiative with no matches returns zero for the corresponding count. Regular projects return null for both fields.
+
+## Guest signup for regular bookings
+
+When signing up to book a regular unit, send `regularReservationUnitId` to customer registration along with first name, last name, phone, email and password. The API verifies that the unit belongs to a regular project. This signup can omit `identityNumber`. Standard registration still requires national ID. Use the returned customer session to submit the reservation with the unit ID, name and phone.
 
 ## Supporting transport endpoints
 

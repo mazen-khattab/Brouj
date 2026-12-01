@@ -28,6 +28,8 @@ public sealed class UpdateUnitCommandHandler : IRequestHandler<UpdateUnitCommand
             return Result<Guid>.Failure(UnitErrors.Conflict("The selected project does not exist."));
         }
 
+        // Compare the submitted meter price with the stored price under the same lock as the write.
+        await _db.LockUnitAsync(request.Id, cancellationToken);
         var entity = await _db.BaseUnits.SingleOrDefaultAsync(unit => unit.Id == request.Id && unit.ProjectId == request.ProjectId, cancellationToken);
 
         if (entity is null)
@@ -48,28 +50,51 @@ public sealed class UpdateUnitCommandHandler : IRequestHandler<UpdateUnitCommand
             return Result<Guid>.Failure(UnitErrors.Validation("Neighbor meter price applies only to initiative units."));
         }
 
+        if (!isInitiative && request.Input.PricingDate is not null)
+        {
+            return Result<Guid>.Failure(UnitErrors.Validation("Pricing date applies only to initiative units."));
+        }
+
         if (await _db.BaseUnits.AsNoTracking().AnyAsync(unit => unit.ProjectId == project.Id && unit.Id != entity.Id && unit.Number == request.Input.Number.Trim(), cancellationToken))
         {
             return Result<Guid>.Failure(UnitErrors.Conflict("The unit number is already used in this project."));
+        }
+
+        var initiative = isInitiative
+            ? await _db.InitiativeUnits.SingleOrDefaultAsync(unit => unit.UnitId == entity.Id, cancellationToken)
+            : null;
+        var requiresPricingDate = isInitiative && (initiative is null || entity.MeterPrice != request.Input.MeterPrice);
+
+        if (requiresPricingDate && request.Input.PricingDate is null)
+        {
+            return Result<Guid>.Failure(UnitErrors.Validation("Pricing date is required when setting or changing an initiative unit's meter price."));
         }
 
         entity.Number = request.Input.Number.Trim();
         entity.MeterPrice = request.Input.MeterPrice;
         entity.FloorNumber = request.Input.FloorNumber;
         entity.Size = request.Input.Size;
+        entity.ExcellencePercentage = (double?)request.Input.ExcellencePercentage ?? entity.ExcellencePercentage;
+        entity.Trend = request.Input.Trend?.Trim() ?? entity.Trend;
 
         if (isInitiative)
         {
-            var initiative = await _db.InitiativeUnits.SingleOrDefaultAsync(unit => unit.UnitId == entity.Id, cancellationToken);
-
             if (initiative is null)
             {
                 initiative = new InitiativeUnit { UnitId = entity.Id, Unit = entity };
                 _db.InitiativeUnits.Add(initiative);
             }
 
-            initiative.NeighborMeterPrice = request.Input.NeighborMeterPrice!.Value;
-            initiative.Percentage = Pricing.Percentage(total, project.Price);
+            if (requiresPricingDate)
+            {
+                initiative.NeighborMeterPrice = request.Input.NeighborMeterPrice!.Value;
+                initiative.Percentage = Pricing.Percentage(total, project.Price);
+            }
+
+            if (request.Input.PricingDate is DateTimeOffset pricingDate)
+            {
+                initiative.PricingDate = pricingDate;
+            }
         }
 
         await _db.SaveChangesAsync(cancellationToken);

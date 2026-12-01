@@ -34,11 +34,7 @@ public sealed class AdminUnitsController : ApiControllerBase
     [EndpointContract(typeof(UpdateUnitCommand))]
     [ProducesResponseType(typeof(ApiResponse<Guid>), 200)]
     [Consumes("application/json")]
-    public async Task<IActionResult> UpdateUnit(
-        [FromRoute] Guid id,
-        [FromQuery] UpdateUnitParameters query,
-        [FromBody] UnitInput body,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateUnit([FromRoute] Guid id, [FromQuery] UpdateUnitParameters query, [FromBody] UnitInput body, CancellationToken cancellationToken)
     {
         var request = new UpdateUnitCommand
         {
@@ -56,10 +52,7 @@ public sealed class AdminUnitsController : ApiControllerBase
     [EnableRateLimiting(RateLimitCategories.AdminWrites)]
     [EndpointContract(typeof(DeleteUnitCommand))]
     [ProducesResponseType(typeof(ApiResponse<Guid>), 200)]
-    public async Task<IActionResult> DeleteUnit(
-        [FromRoute] Guid id,
-        [FromQuery] DeleteUnitParameters query,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> DeleteUnit([FromRoute] Guid id, [FromQuery] DeleteUnitParameters query, CancellationToken cancellationToken)
     {
         var request = new DeleteUnitCommand
         {
@@ -77,10 +70,7 @@ public sealed class AdminUnitsController : ApiControllerBase
     [EndpointContract(typeof(ReplaceUnitAmenitiesCommand))]
     [ProducesResponseType(typeof(ApiResponse<Guid>), 200)]
     [Consumes("application/json")]
-    public async Task<IActionResult> ReplaceUnitAmenities(
-        [FromRoute] Guid id,
-        [FromBody] ReplaceUnitAmenitiesRequest body,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> ReplaceUnitAmenities([FromRoute] Guid id, [FromBody] ReplaceUnitAmenitiesRequest body, CancellationToken cancellationToken)
     {
         var request = new ReplaceUnitAmenitiesCommand
         {
@@ -98,10 +88,7 @@ public sealed class AdminUnitsController : ApiControllerBase
     [EndpointContract(typeof(ReplaceUnitPaymentPlanCommand))]
     [ProducesResponseType(typeof(ApiResponse<Guid>), 200)]
     [Consumes("application/json")]
-    public async Task<IActionResult> ReplacePaymentPlan(
-        [FromRoute] Guid id,
-        [FromBody] UnitPaymentPlanInput body,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> ReplacePaymentPlan([FromRoute] Guid id, [FromBody] UnitPaymentPlanInput body, CancellationToken cancellationToken)
     {
         var result = await _sender.Send(new ReplaceUnitPaymentPlanCommand { UnitId = id, Input = body }, cancellationToken);
         return Respond(result);
@@ -113,10 +100,7 @@ public sealed class AdminUnitsController : ApiControllerBase
     [EndpointContract(typeof(AddUnitImageCommand))]
     [ProducesResponseType(typeof(ApiResponse<Guid>), 201)]
     [Consumes("multipart/form-data")]
-    public async Task<IActionResult> AddUnitImage(
-        [FromRoute] Guid id,
-        [FromForm] AddUnitImageRequest body,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> AddUnitImage([FromRoute] Guid id, [FromForm] AddUnitImageRequest body, CancellationToken cancellationToken)
     {
         // The transport owns the stream; the storage service validates names, signatures and actual byte counts.
         await using var stream = body.File.OpenReadStream();
@@ -144,11 +128,7 @@ public sealed class AdminUnitsController : ApiControllerBase
     [EndpointContract(typeof(UpdateUnitImageCommand))]
     [ProducesResponseType(typeof(ApiResponse<Guid>), 200)]
     [Consumes("application/json")]
-    public async Task<IActionResult> UpdateUnitImage(
-        [FromRoute] Guid id,
-        [FromRoute] Guid imageId,
-        [FromBody] UpdateUnitImageRequest body,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateUnitImage([FromRoute] Guid id, [FromRoute] Guid imageId, [FromBody] UpdateUnitImageRequest body, CancellationToken cancellationToken)
     {
         var request = new UpdateUnitImageCommand
         {
@@ -166,10 +146,7 @@ public sealed class AdminUnitsController : ApiControllerBase
     [EnableRateLimiting(RateLimitCategories.AdminWrites)]
     [EndpointContract(typeof(DeleteUnitImageCommand))]
     [ProducesResponseType(typeof(ApiResponse<Guid>), 200)]
-    public async Task<IActionResult> DeleteUnitImage(
-        [FromRoute] Guid id,
-        [FromRoute] Guid imageId,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> DeleteUnitImage([FromRoute] Guid id, [FromRoute] Guid imageId, CancellationToken cancellationToken)
     {
         var request = new DeleteUnitImageCommand
         {

@@ -5,6 +5,7 @@ using Brouj.Application.Features.Units.DTOs;
 using Brouj.Application.Features.Units.Errors;
 using Brouj.Domain.Entities;
 using Brouj.Domain.Enums;
+using Brouj.Domain.Extensions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -58,6 +59,16 @@ public sealed class CreateUnitCommandHandler : IRequestHandler<CreateUnitCommand
             return Result<Guid>.Failure(UnitErrors.Validation("Neighbor meter price applies only to initiative units."));
         }
 
+        if (isInitiative && request.Input.PricingDate is null)
+        {
+            return Result<Guid>.Failure(UnitErrors.Validation("Pricing date is required when creating an initiative unit."));
+        }
+
+        if (!isInitiative && request.Input.PricingDate is not null)
+        {
+            return Result<Guid>.Failure(UnitErrors.Validation("Pricing date applies only to initiative units."));
+        }
+
         var isUnitNumberExist = await _db.BaseUnits
             .AsNoTracking()
             .AnyAsync(unit => unit.ProjectId == project.Id && unit.Id != entity.Id && unit.Number == request.Input.Number.Trim(), cancellationToken);
@@ -71,6 +82,8 @@ public sealed class CreateUnitCommandHandler : IRequestHandler<CreateUnitCommand
         entity.MeterPrice = request.Input.MeterPrice;
         entity.FloorNumber = request.Input.FloorNumber;
         entity.Size = request.Input.Size;
+        entity.ExcellencePercentage = (double)(request.Input.ExcellencePercentage ?? 0m);
+        entity.Trend = request.Input.Trend?.Trim() ?? string.Empty;
 
         if (isInitiative)
         {
@@ -79,7 +92,8 @@ public sealed class CreateUnitCommandHandler : IRequestHandler<CreateUnitCommand
                 UnitId = entity.Id,
                 Unit = entity,
                 NeighborMeterPrice = request.Input.NeighborMeterPrice!.Value,
-                Percentage = Pricing.Percentage(total, project.Price)
+                Percentage = Pricing.Percentage(total, project.Price),
+                PricingDate = request.Input.PricingDate!.Value
             };
 
             _db.InitiativeUnits.Add(initiative);
@@ -93,7 +107,7 @@ public sealed class CreateUnitCommandHandler : IRequestHandler<CreateUnitCommand
             {
                 Id = Guid.NewGuid(),
                 UnitId = entity.Id,
-                InstallmentName = input.InstallmentName.Trim(),
+                InstallmentName = input.InstallmentName.Trim().ToInstallmenType(),
                 InstallmentNumber = input.InstallmentNumber,
                 InstallmentPercentage = input.InstallmentPercentage,
                 InstallmentPeriodMonths = input.InstallmentPeriodMonths!.Value

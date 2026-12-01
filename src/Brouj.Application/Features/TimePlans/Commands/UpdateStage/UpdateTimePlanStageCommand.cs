@@ -16,5 +16,5 @@ public sealed class UpdateTimePlanStageCommand : IRequest<Result<Guid>>, IRequir
 
     public Guid Id { get; init; }
 
-    public TimePlanInput Input { get; init; } = new();
+    public StageUpdateInput Input { get; init; } = new();
 }

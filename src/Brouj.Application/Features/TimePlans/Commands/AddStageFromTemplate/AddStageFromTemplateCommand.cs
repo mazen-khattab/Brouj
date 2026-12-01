@@ -15,5 +15,5 @@ public sealed class AddStageFromTemplateCommand : IRequest<Result<Guid>>, IRequi
 
     public Guid TimePlanId { get; init; }
 
-    public StageDraftInput Input { get; init; } = new();
+    public TemplateStageDraftInput Input { get; init; } = new();
 }

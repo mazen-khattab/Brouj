@@ -132,7 +132,7 @@ public sealed class ApplicationFeaturePersistenceTests
 
         var project = await new GetProjectByIdQueryHandler(context)
             .Handle(new GetProjectByIdQuery { Id = graph.Project.Id }, CancellationToken.None);
-        var unit = await new GetUnitByIdQueryHandler(context)
+        var unit = await new GetUnitByIdQueryHandler(context, NullLogger<GetUnitByIdQueryHandler>.Instance)
             .Handle(new GetUnitByIdQuery { ProjectId = graph.Project.Id, Id = graph.Unit.Id }, CancellationToken.None);
         var actor = new TestActor(true, null, graph.Customer.Id);
         var plan = await ApplicationFeaturePipeline.SendAsync(new GetProjectTimePlanQueryHandler(context),

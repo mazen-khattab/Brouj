@@ -28,9 +28,9 @@ public sealed class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavior
 
             throw;
         }
-        catch
+        catch (Exception ex)
         {
-            logger.LogWarning("Failed application request {RequestType} after {ElapsedMilliseconds} ms", requestType, Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds);
+            logger.LogWarning(ex, "Failed application request {RequestType} after {ElapsedMilliseconds} ms", requestType, Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds);
 
             throw;
         }

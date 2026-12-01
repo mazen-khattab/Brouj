@@ -31,9 +31,7 @@ public sealed class ReservationsController : ApiControllerBase
     [EndpointContract(typeof(CreateReservationCommand))]
     [ProducesResponseType(typeof(ApiResponse<Guid>), 201)]
     [Consumes("application/json")]
-    public async Task<IActionResult> CreateReservation(
-        [FromBody] CreateReservationRequest body,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> CreateReservation([FromBody] CreateReservationRequest body, CancellationToken cancellationToken)
     {
         var request = new CreateReservationCommand
         {

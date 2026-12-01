@@ -364,7 +364,6 @@ namespace Brouj.Infrastructure.Migrations
                         .HasColumnType("varchar(256)");
 
                     b.Property<string>("IdentityNumber")
-                        .IsRequired()
                         .HasMaxLength(64)
                         .IsUnicode(false)
                         .HasColumnType("varchar(64)");
@@ -395,7 +394,7 @@ namespace Brouj.Infrastructure.Migrations
                     b.HasIndex("IdentityNumber")
                         .IsUnique()
                         .HasDatabaseName("UQ_Customers_IdentityNumber")
-                        .HasFilter("[DeletedAt] IS NULL");
+                        .HasFilter("[DeletedAt] IS NULL AND [IdentityNumber] IS NOT NULL");
 
                     b.HasIndex("Phone")
                         .IsUnique()
@@ -1538,7 +1537,7 @@ namespace Brouj.Infrastructure.Migrations
             modelBuilder.Entity("Brouj.Domain.Entities.UnitPaymentInstallment", b =>
                 {
                     b.HasOne("Brouj.Domain.Entities.BaseUnit", "Unit")
-                        .WithMany()
+                        .WithMany("Installments")
                         .HasForeignKey("UnitId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1580,6 +1579,8 @@ namespace Brouj.Infrastructure.Migrations
             modelBuilder.Entity("Brouj.Domain.Entities.BaseUnit", b =>
                 {
                     b.Navigation("InitiativeUnit");
+
+                    b.Navigation("Installments");
 
                     b.Navigation("Reservations");
 

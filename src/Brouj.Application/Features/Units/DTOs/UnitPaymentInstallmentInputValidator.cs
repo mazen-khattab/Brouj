@@ -1,3 +1,4 @@
+using Brouj.Domain.Enums;
 using FluentValidation;
 
 namespace Brouj.Application.Features.Units.DTOs;
@@ -10,8 +11,8 @@ public sealed class UnitPaymentInstallmentInputValidator : AbstractValidator<Uni
         ClassLevelCascadeMode = CascadeMode.Stop;
 
         RuleFor(input => input.InstallmentName).NotEmpty()
-            .Must(name => name.Trim().Length <= 100)
-            .WithMessage("Installment name must be at most 100 characters after trimming.");
+            .Must(name => Enum.IsDefined(typeof(InstallmentType), name.Trim()))
+            .WithMessage("Installment name must be Downpayment, Installment, or Deposit.");
         RuleFor(input => input.InstallmentNumber).GreaterThan(0);
         RuleFor(input => input.InstallmentPercentage).GreaterThan(0).LessThanOrEqualTo(100)
             .PrecisionScale(7, 4, ignoreTrailingZeros: true)

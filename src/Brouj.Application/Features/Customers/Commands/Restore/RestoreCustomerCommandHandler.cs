@@ -25,9 +25,11 @@ public sealed class RestoreCustomerCommandHandler : IRequestHandler<RestoreCusto
         }
 
         // Legacy data may have reused a deleted account's values through the filtered unique indexes.
+        var identityNumber = entity.IdentityNumber;
         var collision = await _db.Customers.AsNoTracking().AnyAsync(account =>
             account.Id != entity.Id && account.DeletedAt == null &&
-            (account.Email == entity.Email || account.Phone == entity.Phone || account.IdentityNumber == entity.IdentityNumber), cancellationToken);
+            (account.Email == entity.Email || account.Phone == entity.Phone ||
+             (identityNumber != null && account.IdentityNumber == identityNumber)), cancellationToken);
 
         if (collision)
         {

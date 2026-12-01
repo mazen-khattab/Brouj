@@ -1,16 +1,20 @@
 
+using System.Text.Json.Serialization;
+using Brouj.Application.Features.TimePlans.Serialization;
+using Brouj.Domain.Enums;
+
 namespace Brouj.Application.Features.TimePlans.DTOs;
 
-/// <summary>Explicit Stage Draft Input contract; excludes persistence and credential secrets.</summary>
-public sealed class StageDraftInput
+public sealed class StageDraftInput : TemplateStageDraftInput
 {
-    public Guid? StageTemplateId { get; init; }
+    [JsonConverter(typeof(StagePriceJsonConverter))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public decimal? Price { get; init; }
 
-    public string Name { get; init; } = string.Empty;
+    [JsonConverter(typeof(StagePricingDateJsonConverter))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? PricingDate { get; init; }
 
-    public decimal Percentage { get; init; }
-
-    public DateTimeOffset? DeliveryDate { get; init; }
-
-    public IReadOnlyList<StageItemDraftInput> Items { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TimePlanStageStatus? Status { get; init; }
 }

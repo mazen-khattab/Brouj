@@ -31,9 +31,7 @@ public sealed class CustomerAuthenticationController : ApiControllerBase
     [EndpointContract(typeof(RegisterCustomerCommand))]
     [ProducesResponseType(typeof(ApiResponse<AuthSessionDto>), 201)]
     [Consumes("application/json")]
-    public async Task<IActionResult> RegisterCustomer(
-        [FromBody] RegisterCustomerInput body,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> RegisterCustomer([FromBody] RegisterCustomerInput body,CancellationToken cancellationToken)
     {
         var request = new RegisterCustomerCommand
         {

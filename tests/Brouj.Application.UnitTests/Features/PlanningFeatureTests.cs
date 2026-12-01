@@ -69,6 +69,7 @@ public sealed class PlanningFeatureTests
         var unit = fixture.Unit();
         var source = SeedTemplate(fixture);
         var itemId = source.StageTemplateItems.Single().ItemTemplateId;
+        var due = fixture.Clock.GetUtcNow();
         var command = new CreateTimePlanCommand
         {
             ProjectId = unit.ProjectId,
@@ -76,7 +77,7 @@ public sealed class PlanningFeatureTests
             Stages = [
                 new StageDraftInput
                 {
-                    Name = "Valid draft", DeliveryDate = fixture.Clock.GetUtcNow(), Items = []
+                    Name = "Valid draft", DeliveryDate = due, Price = 0m, PricingDate = due, Items = []
                 },
                 new StageDraftInput
                 {
@@ -239,7 +240,7 @@ public sealed class PlanningFeatureTests
     }
 
     [Fact]
-    public async Task Time_plan_read_projects_stage_percentage()
+    public async Task Time_plan_read_projects_stage_price_and_status()
     {
         using var fixture = new FeatureHarness();
         var plan = new TimePlan
@@ -255,6 +256,7 @@ public sealed class PlanningFeatureTests
             TimePlanId = plan.Id,
             Name = "Foundation",
             Price = 35.5m,
+            Status = TimePlanStageStatus.Processing,
             SortOrder = 1,
             DeliveryDate = fixture.Clock.GetUtcNow().AddMonths(2)
         };
@@ -266,23 +268,25 @@ public sealed class PlanningFeatureTests
 
         Assert.True(result.IsSuccess);
         var dtoStage = Assert.Single(result.Value.Stages);
-        Assert.Equal(35.5m, dtoStage.Percentage);
+        Assert.Equal(35.5m, dtoStage.Price);
+        Assert.Equal(TimePlanStageStatus.Processing, dtoStage.Status);
     }
 
     [Theory]
     [InlineData(-0.1, false)]
-    [InlineData(100.1, false)]
+    [InlineData(1.23456, false)]
     [InlineData(0, true)]
     [InlineData(50, true)]
-    [InlineData(100, true)]
-    public void Stage_draft_input_validator_enforces_percentage_range(decimal percentage, bool expectedValid)
+    [InlineData(100.1, true)]
+    public void Stage_draft_input_validator_enforces_price_range(decimal price, bool expectedValid)
     {
         var validator = new StageDraftInputValidator();
         var input = new StageDraftInput
         {
             Name = "Stage",
             DeliveryDate = DateTimeOffset.UtcNow,
-            Percentage = percentage,
+            Price = price,
+            PricingDate = DateTimeOffset.UtcNow,
             Items = []
         };
 

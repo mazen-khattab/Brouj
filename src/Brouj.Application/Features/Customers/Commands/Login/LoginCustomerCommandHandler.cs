@@ -34,8 +34,8 @@ public sealed class LoginCustomerCommandHandler : IRequestHandler<LoginCustomerC
 
     public async Task<Result<AuthSessionDto>> Handle(LoginCustomerCommand request, CancellationToken cancellationToken)
     {
-        var email = InputRules.NormalizeEmail(request.Input.Email);
-        var entity = await _db.Customers.SingleOrDefaultAsync(account => account.Email == email, cancellationToken);
+        var phone = request.Input.Phone;
+        var entity = await _db.Customers.SingleOrDefaultAsync(account => account.Phone == phone, cancellationToken);
         var activeHash = entity?.DeletedAt is null ? entity?.HashPassword : null;
         var verified = _passwords.Verify(request.Input.Password, activeHash);
 
